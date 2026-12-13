@@ -85,14 +85,7 @@ enum BackupActions {
             let data = try? Data(contentsOf: bundle.settingsURL),
             let backup = try? SettingsBackup(json: data)
         {
-            let commands = backup.customCommands?.count ?? 0
-            let shortcuts = backup.hotkeys?.customCommands?.count ?? 0
-            let enablesShell =
-                backup.settings?.customCommandsEnabled == true && !core.settings.customCommandsEnabled
-            guard
-                await confirmExecutableImport(
-                    core: core, commands: commands, shortcuts: shortcuts, enablesShell: enablesShell)
-            else { return nil }
+            guard await confirmImport(of: backup, core: core) else { return nil }
         }
         return await BackupApplier.apply(categories, from: bundle, to: core)
     }
@@ -292,31 +285,63 @@ enum BackupActions {
         AppLauncher.showInFinder(AppPaths.settingsFile())
     }
 
-    private static func confirmExecutableImport(
-        core: AppCore, commands: Int, shortcuts: Int, enablesShell: Bool
-    ) async
-        -> Bool
-    {
-        guard commands > 0 || shortcuts > 0 else {
-            guard enablesShell else { return true }
-            return await core.confirm(
-                title: String(localized: "Turn on Custom Commands?"),
-                message: String(
+    /// Asks once about everything in the file that can run or open something later.
+    private static func confirmImport(of backup: SettingsBackup, core: AppCore) async -> Bool {
+        let commands = backup.customCommands?.count ?? 0
+        let shortcuts = backup.hotkeys?.customCommands?.count ?? 0
+        let enablesShell =
+            backup.settings?.customCommandsEnabled == true && !core.settings.customCommandsEnabled
+        let targets = ImportTargets(
+            quicklinks: backup.quicklinks ?? [], layouts: backup.windowLayouts ?? [],
+            existingQuicklinks: core.quicklinks.quicklinks, existingLayouts: core.windowLayouts.layouts,
+            passesSelectedText: backup.settings?.quicklinkPassesSelectedText
+                ?? core.settings.quicklinkPassesSelectedText)
+
+        var title: String?
+        var paragraphs: [String] = []
+        if commands > 0 || shortcuts > 0 {
+            title = String(localized: "Import executable commands?")
+            paragraphs.append(
+                String(
+                    localized: """
+                        This backup contains \(commands) custom commands and \(shortcuts) global \
+                        shortcuts. Custom commands can run arbitrary shell code.
+                        """))
+        } else if enablesShell {
+            title = String(localized: "Turn on Custom Commands?")
+            paragraphs.append(
+                String(
                     localized: """
                         This backup turns on Custom Commands. The launcher can then run what you type \
-                        as a shell command. Only import files you trust.
-                        """),
-                symbol: importSymbol, confirmTitle: String(localized: "Import"), confirmRole: .standard)
+                        as a shell command.
+                        """))
         }
+        if !targets.isEmpty {
+            title = title ?? String(localized: "Import quicklinks and layouts?")
+            paragraphs.append(targetsText(targets))
+        }
+        guard let title else { return true }
+        paragraphs.append(String(localized: "Only import files you trust."))
         // Red glyph for a real warning, plain button: importing destroys nothing.
         return await core.confirm(
-            title: String(localized: "Import executable commands?"),
-            message: String(
-                localized: """
-                    This backup contains \(commands) custom commands and \(shortcuts) global shortcuts. \
-                    Custom commands can run arbitrary shell code. Only import files you trust.
-                    """),
-            symbol: importSymbol, confirmTitle: String(localized: "Import"), confirmRole: .standard)
+            title: title, message: paragraphs.joined(separator: "\n\n"), symbol: importSymbol,
+            confirmTitle: String(localized: "Import"), confirmRole: .standard)
+    }
+
+    private static func targetsText(_ targets: ImportTargets) -> String {
+        var lines = [String(localized: "It adds quicklinks and layouts that open:")]
+        lines += targets.visible.map(targetLine)
+        if targets.hiddenCount > 0 {
+            lines.append(String(localized: "…and \(targets.hiddenCount) more"))
+        }
+        return lines.joined(separator: "\n")
+    }
+
+    private static func targetLine(_ target: ImportTargets.Target) -> String {
+        var line = "• \(target.name): \(target.destination)"
+        if let app = target.appBundleID { line += " (\(app))" }
+        guard target.risk == .sendsText else { return line }
+        return line + " " + String(localized: "— sends your clipboard or selected text")
     }
 
     private static func dateStamp() -> String {

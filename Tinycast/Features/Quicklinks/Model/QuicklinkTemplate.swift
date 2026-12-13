@@ -105,6 +105,23 @@ enum QuicklinkTemplate {
         }
     }
 
+    /// Whether opening the template can carry the clipboard or the selection into its result.
+    static func readsUserText(_ text: String, passesSelectedText: Bool) -> Bool {
+        if passesSelectedText, selectedTextArgument(in: text) != nil { return true }
+        return parseSegments(text).contains { segment in
+            switch segment {
+            case .clipboard, .selection: return true
+            case .literal, .dateTime, .uuid, .argument, .cursor: return false
+            }
+        }
+    }
+
+    /// The argument the selected text stands in for; one offering options is a choice, not text.
+    static func selectedTextArgument(in text: String) -> String? {
+        guard let first = declaredArguments(in: text).first, first.options.isEmpty else { return nil }
+        return first.name
+    }
+
     private static func result(of expansion: Expansion) -> ExpansionResult {
         ExpansionResult(
             text: expansion.text,

@@ -42,6 +42,7 @@ A backup carries two independently selectable categories, ticked on export and a
 | `Model/BackupManifest.swift`                              | The table of contents, the format constant and its guard                               |
 | `Model/BackupBundle.swift`                                | The payload directory's layout and part-by-part encode/decode                          |
 | `Model/BackupArchive.swift`                               | Directory ⇄ `.tinycast`; the only file importing `AppleArchive`                        |
+| `Model/ImportTargets.swift`                               | What an import would add that opens something, ranked and made safe to print           |
 | `Model/SettingsBackup.swift`                              | The settings, fixed/per-item hotkey payloads, and their `Codable` shape                |
 | `Model/SettingsBackupCoverage.swift`                      | The coverage declaration the harness checks                                            |
 | `Model/RaycastImport.swift`                               | The importable categories, the `Result` and its per-category trim                      |
@@ -105,8 +106,12 @@ not silent, because a settings file that quietly changes hotkeys is hostile.
 
 Per category:
 
-- **Settings** merge field by field, and a file that carries custom commands or their shortcuts, or
-  turns Custom Commands on, still hits `confirmExecutableImport` first.
+- **Settings** merge field by field, after one `confirmImport` dialog for anything in the file that can
+  run or open something later: custom commands or their shortcuts, Custom Commands being turned on, and
+  the quicklinks and layout arguments this Mac doesn't already have. Those are listed with their
+  destinations by `ImportTargets`, the ones that send the clipboard or selection first, then local
+  paths and app links, then web links; past six the rest are counted. A file with none of these
+  imports without asking.
 - **Learning** replaces. Merging two Macs' frecency tables produces a table describing neither.
 
 The old flat `Tinycast-Settings-*.json` export is gone rather than deprecated, and nothing reads it.

@@ -2213,6 +2213,9 @@
     "Import quicklinks" : {
 
     },
+    "Import quicklinks and layouts?" : {
+
+    },
     "Import reads a folder of Raycast script commands." : {
 
     },
@@ -2386,6 +2389,9 @@
     },
     "Investment" : {
       "comment" : "Calculator answer badge: the capital a yield needs"
+    },
+    "It adds quicklinks and layouts that open:" : {
+
     },
     "It closed before the switch landed. Search again and retry." : {
 
@@ -2935,6 +2941,9 @@
 
     },
     "Offset" : {
+
+    },
+    "Only import files you trust." : {
 
     },
     "Only one layout fits these windows here" : {
@@ -3957,12 +3966,12 @@
     "This Week" : {
 
     },
-    "This backup contains %lld custom commands and %lld global shortcuts. Custom commands can run arbitrary shell code. Only import files you trust." : {
+    "This backup contains %lld custom commands and %lld global shortcuts. Custom commands can run arbitrary shell code." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This backup contains %1$#@c@ and %2$#@s@. Custom commands can run arbitrary shell code. Only import files you trust."
+            "value" : "This backup contains %1$#@c@ and %2$#@s@. Custom commands can run arbitrary shell code."
           },
           "substitutions" : {
             "c" : {
@@ -4009,7 +4018,7 @@
         }
       }
     },
-    "This backup turns on Custom Commands. The launcher can then run what you type as a shell command. Only import files you trust." : {
+    "This backup turns on Custom Commands. The launcher can then run what you type as a shell command." : {
 
     },
     "This backup was made by a different version of Tinycast (format %lld, expected %lld). Export again from the Mac that has your setup." : {
@@ -4568,6 +4577,9 @@
     "© 2026 Abue Ammar · Released under AGPL-3.0" : {
 
     },
+    "— sends your clipboard or selected text" : {
+
+    },
     "“%@” Failed" : {
 
     },
@@ -4601,6 +4613,9 @@
     },
     "“%@”: “showInLauncher” needs true or false" : {
       "comment" : "showInLauncher is a JSON key: keep it"
+    },
+    "…and %lld more" : {
+
     }
   },
   "version" : "1.0"

@@ -150,11 +150,8 @@ final class QuicklinkCoordinator {
     }
 
     private func selectedTextArgument(for quicklink: Quicklink) -> String? {
-        guard settings.quicklinkPassesSelectedText,
-            let first = QuicklinkTemplate.declaredArguments(in: quicklink.link).first,
-            first.options.isEmpty
-        else { return nil }
-        return first.name
+        guard settings.quicklinkPassesSelectedText else { return nil }
+        return QuicklinkTemplate.selectedTextArgument(in: quicklink.link)
     }
 
     /// Every open ends here, so neither missing values nor an empty selection can be bypassed.
