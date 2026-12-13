@@ -260,6 +260,7 @@ final class CustomCommandCoordinator {
 
     /// The launcher fallback: a one-off shell line, streamed into the window every run uses.
     func runShellCommand(_ text: String) {
+        guard settings.customCommandsEnabled else { return }
         let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return }
         if paletteCoordinator.isVisible { paletteCoordinator.hidePalette(restoreFocus: false) }

@@ -18,13 +18,7 @@ final class PaletteState {
     var selection: Int = 0
     /// True while an IME holds marked text, which leaves `query` empty. The panel publishes it.
     var isComposing = false
-    var clipboardFilter: ClipboardFilter = .all {
-        didSet { if oldValue != clipboardFilter { restoredSelection = nil } }
-    }
     var fileSearchFilter: FileSearchFilter = .all
-    var emojiCategoryFilter: EmojiCategoryFilter = .all
-    /// Nil means the configured default; zoom only overrides it for this picker session.
-    var emojiGridColumnsOverride: EmojiGridColumns?
     /// Ordering out leaves the SwiftUI tree mounted, so a media preview needs this to stop playing.
     private(set) var isVisible = false
     /// Changes every time the palette is shown so the search field can re-focus.
@@ -40,9 +34,6 @@ final class PaletteState {
     /// Bumped when AppKit resolves ⌘1…⌘0 to a slot index from the physical number row.
     private(set) var favoriteSlotToken = UUID()
     private(set) var favoriteSlotIndex: Int?
-    /// Bumped for ⌘0 / ⌘+ / ⌘-, which the panel claims before the field editor can.
-    private(set) var emojiGridZoomToken = UUID()
-    private(set) var emojiGridZoom: EmojiGridZoom?
     var forceExpanded = false
     /// The paste target, mirrored on every show; `prepare` resets the screen, not this.
     var pasteTarget: PasteTarget?
@@ -58,10 +49,6 @@ final class PaletteState {
     @ObservationIgnored private var commandHoldTask: Task<Void, Never>?
     /// True while a form field owns the keyboard, so the palette's own text keys stay out of it.
     private(set) var isEditingField = false
-    /// True while a control inside a screen has a list open, which owns the arrows and ↵ whole.
-    private(set) var isControlListOpen = false
-    /// Bumped when a press lands outside an open control list, which is how the list learns of it.
-    private(set) var controlListDismissToken = UUID()
     /// True only once the pointer has moved of its own accord; untracked, so it never re-renders.
     @ObservationIgnored private(set) var hoverHighlightArmed = false
     /// Bumped when the highlight drops, so a lit row clears even though the pointer never left it.
@@ -113,12 +100,6 @@ final class PaletteState {
         return true
     }
 
-    /// Tab's step deeper into the ring: the screen crossed from is the step back, query and all.
-    func pushCarryingQuery(mode: PaletteMode) {
-        backStack.append(PaletteFrame(mode: self.mode, query: query, selection: selection))
-        self.mode = mode
-    }
-
     /// The search field is one line, so pasted line breaks become spaces; true when it rewrote.
     func collapseQueryLineBreaks() -> Bool {
         guard query.contains(where: \.isNewline) else { return false }
@@ -137,14 +118,10 @@ final class PaletteState {
         selection = 0
         isComposing = false
         isEditingField = false
-        isControlListOpen = false
         commandArguments = [:]
         pendingArgumentEntryID = nil
         argumentEntryID = nil
-        clipboardFilter = .all
         fileSearchFilter = .all
-        emojiCategoryFilter = .all
-        emojiGridColumnsOverride = nil
         forceExpanded = false
         dropHoverHighlight()
         menuOpen = false
@@ -173,18 +150,9 @@ final class PaletteState {
         queryRewriteToken = UUID()
     }
 
-    func preserveSelection() {
-        restoredSelection = selection
-    }
-
     func noteFavoriteSlot(_ index: Int) {
         favoriteSlotIndex = index
         favoriteSlotToken = UUID()
-    }
-
-    func noteEmojiGridZoom(_ zoom: EmojiGridZoom) {
-        emojiGridZoom = zoom
-        emojiGridZoomToken = UUID()
     }
 
     func noteCommandHeld(_ held: Bool) {
@@ -205,17 +173,6 @@ final class PaletteState {
     func noteEditingField(_ editing: Bool) {
         guard editing != isEditingField else { return }
         isEditingField = editing
-    }
-
-    /// Set by a control whose own list is up; the palette leaves every navigation key to it.
-    func noteControlListOpen(_ open: Bool) {
-        guard open != isControlListOpen else { return }
-        isControlListOpen = open
-    }
-
-    func dismissControlList() {
-        guard isControlListOpen else { return }
-        controlListDismissToken = UUID()
     }
 
     func notePointerMoved(to location: CGPoint) {
