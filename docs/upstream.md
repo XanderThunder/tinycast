@@ -47,5 +47,5 @@ git remote set-url --push upstream DISABLED
 
 ## License
 
-The fork stays under the AGPL-3.0. Keep `LICENSE` and `NOTICE.md` intact; the original copyright stays
-in both.
+The fork stays under the AGPL-3.0. Keep `LICENSE` intact, with the original copyright. `NOTICE.md`
+carries an entry for all third-party material still in the tree; drop one only with the material itself.
