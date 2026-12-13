@@ -38,26 +38,6 @@ enum Zlib {
         return out
     }
 
-    // MARK: - zlib (RFC 1950)
-
-    static func inflate(_ data: Data, maxOutput: Int = defaultMaxOutput) throws -> Data {
-        // 0x78 is the only CMF byte deflate produces; anything else is already a raw stream.
-        guard data.count > 6, data[data.startIndex] & 0x0f == 8 else {
-            return try inflateRaw(data, maxOutput: maxOutput)
-        }
-        let start = data.startIndex + 2
-        let end = data.endIndex - 4
-        guard start < end else { throw ZlibError.corrupt }
-        return try inflateRaw(data.subdata(in: start..<end), maxOutput: maxOutput)
-    }
-
-    static func deflate(_ data: Data) throws -> Data {
-        var out = Data([0x78, 0x9c])
-        out.append(try deflateRaw(data))
-        out.append(bigEndian(adler32(data)))
-        return out
-    }
-
     // MARK: - raw DEFLATE (RFC 1951)
 
     static func inflateRaw(_ data: Data, maxOutput: Int = defaultMaxOutput) throws -> Data {
@@ -133,25 +113,9 @@ enum Zlib {
         return crc ^ 0xFFFF_FFFF
     }
 
-    static func adler32(_ data: Data) -> UInt32 {
-        var a: UInt32 = 1
-        var b: UInt32 = 0
-        for byte in data {
-            a = (a + UInt32(byte)) % 65521
-            b = (b + a) % 65521
-        }
-        return (b << 16) | a
-    }
-
     private static func littleEndian(_ value: UInt32) -> Data {
         Data([
             UInt8(value & 0xff), UInt8((value >> 8) & 0xff), UInt8((value >> 16) & 0xff), UInt8(value >> 24)
-        ])
-    }
-
-    private static func bigEndian(_ value: UInt32) -> Data {
-        Data([
-            UInt8(value >> 24), UInt8((value >> 16) & 0xff), UInt8((value >> 8) & 0xff), UInt8(value & 0xff)
         ])
     }
 }

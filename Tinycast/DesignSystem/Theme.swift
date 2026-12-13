@@ -49,9 +49,6 @@ enum Theme {
         static let tooltip: CGFloat = 8
     }
 
-    enum Blur {
-    }
-
     enum Size {
         static let panelWidth: CGFloat = 750
         static let panelHeight: CGFloat = 475

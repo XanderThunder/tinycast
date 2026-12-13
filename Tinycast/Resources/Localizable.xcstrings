@@ -912,28 +912,6 @@
     "Add" : {
       "comment" : "Open-panel confirm button that adds folders or apps to search scopes"
     },
-    "Add %lld quicklinks from a link?" : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Add %lld quicklink from a link?"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Add %lld quicklinks from a link?"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "Add Alias" : {
 
     },
@@ -3074,9 +3052,6 @@
 
     },
     "Paste File to %@" : {
-
-    },
-    "Paste to %@" : {
 
     },
     "Pattern" : {

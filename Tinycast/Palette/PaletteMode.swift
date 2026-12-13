@@ -65,6 +65,4 @@ struct PasteTarget: Equatable {
         self.name = name
         iconPath = app.bundleURL?.path
     }
-
-    var pasteTitle: String { String(localized: "Paste to \(name)") }
 }

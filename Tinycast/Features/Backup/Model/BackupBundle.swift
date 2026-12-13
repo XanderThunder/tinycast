@@ -81,15 +81,6 @@ struct BackupBundle: Sendable {
         return decoder
     }()
 
-    // MARK: - Names
-
-    static func isSafeName(_ name: String) -> Bool {
-        !name.isEmpty && name != "." && name != ".."
-            && name.rangeOfCharacter(from: Self.forbidden) == nil
-    }
-
-    private static let forbidden = CharacterSet(charactersIn: "/:\\\0")
-
     private func create(_ url: URL) throws {
         try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
     }

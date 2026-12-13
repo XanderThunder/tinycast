@@ -227,7 +227,6 @@ run PaletteEscapeTests     Tinycast/Palette/PaletteMode.swift \
 run PaletteNavigationTests Tinycast/Palette/PaletteState.swift \
                            Tinycast/Palette/PaletteMode.swift \
                            Tinycast/Palette/HoverArming.swift \
-                           Tinycast/Platform/Images/ImageDerivative.swift \
                            Tinycast/Features/FileSearch/Model/FileSearchFilter.swift \
                            Tinycast/Features/Launcher/Model/ColorValue.swift \
                            Tinycast/Features/Launcher/Model/ColorFormat.swift \
