@@ -337,7 +337,7 @@ order name a live row across a rename or a reinstall.
 | Fallback          | Where the query goes                                                                  | Offered when                                              |
 | ----------------- | ------------------------------------------------------------------------------------- | --------------------------------------------------------- |
 | Search Files      | the file-search screen, already narrowed                                              | `fileSearchEnabled`                                       |
-| Run Shell Command | `/bin/zsh`, streamed into the Command Output window                                   | always                                                    |
+| Run Shell Command | `/bin/zsh`, streamed into the Command Output window                                   | `customCommandsEnabled`                                   |
 | Define Word       | the dictionary screen, already showing the entry (see [dictionary.md](dictionary.md)) | the Define Word command is visible in Settings › Commands |
 | a quicklink       | its first `{argument}`                                                                | `quicklinksEnabled`, and the link has a placeholder       |
 
@@ -349,16 +349,17 @@ sends the row to Search Quicklinks with its header fields pre-filled (see
 not an `{argument}` and is resolved by replacing the context, so seeding it through `userArguments`
 would silently do nothing.
 
-**Run Shell Command carries its own switch, not the custom-command library's.** Turning off Custom
-Commands hides a library of saved commands; it says nothing about a shell line someone types
-deliberately. The fallback's checkbox is the switch. The run is an ad-hoc `CustomCommand` that is
+**Run Shell Command needs Custom Commands on, which it is not out of the box.** A query that matches
+nothing selects the first fallback, so ↵ on a typo would otherwise run it as you. With the switch on,
+the fallback's own checkbox still hides just the fallback. `CustomCommandCoordinator.runShellCommand`
+checks the switch again, so the window's Rerun stops with it. The run is an ad-hoc `CustomCommand` that is
 never stored (same streaming window, same Stop button), so `CustomCommandCoordinator` keeps
 `lastShellCommand` for the window's Rerun, which has no library entry to look up. It sources the
 shell config (`ll` should mean the reader's own alias) and takes the runner's default home directory.
 
 **The order and the checkboxes are not in a settings backup.** The fallback list is where an import
 could arm shell execution from the launcher: a flag that grants a capability is never carried by a
-backup.
+backup. `customCommandsEnabled` is carried, so an import that would turn it on asks first.
 
 `FallbackStore` is a thin persistence shell over `Fallback.ordered(_:by:)`, which is pure and covered
 by `FallbackTests`: stored ids first, then anything the order has never seen, and a stored id with
@@ -629,8 +630,8 @@ id is what keeps "which pane owns this" out of the entry-ID namespace.
 
 Five panes own commands today: File Search, Navigation, Window Management, Quicklinks, and Commands
 for the custom-command library's own two. What is left in Settings › Commands is the set no feature
-switch governs: Calculator History, Open Camera, Define Word, Open in Browser, Run Shell Command, the
-three backup commands, Tinycast Settings, About and Quit.
+switch governs: Calculator History, Open Camera, Define Word, Open in Browser, the three backup
+commands, Tinycast Settings, About and Quit.
 
 A pane's list is also its display order, so `CommandID`'s declaration order is grouped by owner.
 Nothing keys on that order (`CommandCatalog.all` sorts by name and every preference keys on the raw

@@ -69,8 +69,8 @@ final class FallbackCoordinator {
     private func isAvailable(_ builtin: Fallback.Builtin) -> Bool {
         switch builtin {
         case .searchFiles: return settings.fileSearchEnabled
-        // Its own capability: this shell is not the custom-command library's switch to hold.
-        case .runShellCommand: return true
+        // A query that matched nothing selects this row, so ↵ must not reach a shell by default.
+        case .runShellCommand: return settings.customCommandsEnabled
         // Settings › Commands is Define's only switch, so hiding the command there hides this too.
         case .define: return visibility.isVisible(CommandCatalog.makeEntry(.define))
         }

@@ -20,7 +20,8 @@ A backup carries two independently selectable categories, ticked on export and a
   `SettingsBackupCoverage` like `settingsFileEnabled` or kept out of `AppSettings` entirely. Importing a
   config must not be able to grant something the user never granted. `FallbackStore` is the second
   case: its order and checkboxes live on their own `UserDefaults` keys precisely so an import cannot
-  arm **Run Shell Command** in someone's launcher. This change adds _content_, never a capability.
+  arm **Run Shell Command** in someone's launcher. `customCommandsEnabled` also gates that row and is
+  carried, so an import that would turn it on asks before it applies. This change adds _content_, never a capability.
 - **No absolute path may enter a `.tinycast`.** `BackupArchiveTests` asserts the produced file contains
   neither `/Users` nor `/Library`: a path names the Mac that wrote it, and a backup can be copied
   anywhere.
@@ -103,8 +104,8 @@ not silent, because a settings file that quietly changes hotkeys is hostile.
 
 Per category:
 
-- **Settings** merge field by field, and a file carrying custom commands or their shortcuts still hits
-  `confirmExecutableImport` first.
+- **Settings** merge field by field, and a file that carries custom commands or their shortcuts, or
+  turns Custom Commands on, still hits `confirmExecutableImport` first.
 - **Learning** replaces. Merging two Macs' frecency tables produces a table describing neither.
 
 The old flat `Tinycast-Settings-*.json` export is gone rather than deprecated, and nothing reads it.

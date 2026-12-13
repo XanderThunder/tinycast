@@ -87,7 +87,11 @@ enum BackupActions {
         {
             let commands = backup.customCommands?.count ?? 0
             let shortcuts = backup.hotkeys?.customCommands?.count ?? 0
-            guard await confirmExecutableImport(core: core, commands: commands, shortcuts: shortcuts)
+            let enablesShell =
+                backup.settings?.customCommandsEnabled == true && !core.settings.customCommandsEnabled
+            guard
+                await confirmExecutableImport(
+                    core: core, commands: commands, shortcuts: shortcuts, enablesShell: enablesShell)
             else { return nil }
         }
         return await BackupApplier.apply(categories, from: bundle, to: core)
@@ -289,11 +293,21 @@ enum BackupActions {
     }
 
     private static func confirmExecutableImport(
-        core: AppCore, commands: Int, shortcuts: Int
+        core: AppCore, commands: Int, shortcuts: Int, enablesShell: Bool
     ) async
         -> Bool
     {
-        guard commands > 0 || shortcuts > 0 else { return true }
+        guard commands > 0 || shortcuts > 0 else {
+            guard enablesShell else { return true }
+            return await core.confirm(
+                title: String(localized: "Turn on Custom Commands?"),
+                message: String(
+                    localized: """
+                        This backup turns on Custom Commands. The launcher can then run what you type \
+                        as a shell command. Only import files you trust.
+                        """),
+                symbol: importSymbol, confirmTitle: String(localized: "Import"), confirmRole: .standard)
+        }
         // Red glyph for a real warning, plain button: importing destroys nothing.
         return await core.confirm(
             title: String(localized: "Import executable commands?"),

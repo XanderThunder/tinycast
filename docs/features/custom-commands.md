@@ -248,8 +248,8 @@ the success pill is skipped for the same reason.
 
 The launcher's **Run Shell Command** fallback (see [launcher.md](launcher.md#fallbacks)) is a
 `CustomCommand` that is built, run and thrown away: same `streamOutput`, same window, same Stop
-button. It is not gated on `customCommandsEnabled`: that switch governs a library of saved commands,
-not a line someone types on purpose, and the fallback's own checkbox is its switch. Because it has no
+button. `customCommandsEnabled` gates it like the library, and the fallback's own checkbox hides it
+while the switch is on. Because it has no
 library entry, `rerunOutput` checks `lastShellCommand` before falling through to `runCustomCommand`,
 or the window's Rerun would look up an id the store has never held and do nothing.
 

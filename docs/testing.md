@@ -333,6 +333,8 @@ prefs, caches, TCC grants and login item, so this cannot disturb an installed co
   even with the scrollbar thumb dragged from end to end in under a second
 - An app removed since the last open drops out after a reopen
 - Learned ranking still surfaces your habitual result for a short query
+- With Custom Commands **off**, a query that matches nothing offers no Run Shell Command row, in the
+  launcher or in Settings ▸ Fallbacks; switching it on adds the row to both
 - An application row drags onto the Dock and into a Finder window as a copy, never a move, and a
   landed drop hides the palette; a click still launches; no other kind of row drags
 
@@ -498,6 +500,7 @@ prefs, caches, TCC grants and login item, so this cannot disturb an installed co
 - Every pane renders and the sidebar switches without flicker
 - A feature switch takes effect in the launcher immediately; every setting survives relaunch
 - Export produces a `.tinycast`; import applies it and reports a per-category summary
+- Importing a backup that has Custom Commands on, while it is off here, asks before applying
 - Untick a category on export, and the import picker greys that row out rather than offering it
 - Untick a category on **import** and confirm it did not arrive, while the ticked ones did
 - A file whose `manifest.json` `format` was hand-edited is refused **with a message naming it**

@@ -3508,7 +3508,7 @@
     "Run System Action" : {
 
     },
-    "Run as you in /bin/zsh, or the interpreter a #! line names. Use full executable paths." : {
+    "Run as you in /bin/zsh, or the interpreter a #! line names. Use full executable paths. Also adds the Run Shell Command fallback." : {
 
     },
     "Run this layout" : {
@@ -4034,6 +4034,9 @@
         }
       }
     },
+    "This backup turns on Custom Commands. The launcher can then run what you type as a shell command. Only import files you trust." : {
+
+    },
     "This backup was made by a different version of Tinycast (format %lld, expected %lld). Export again from the Mac that has your setup." : {
       "localizations" : {
         "en" : {
@@ -4195,6 +4198,9 @@
 
     },
     "Turn Volume Up" : {
+
+    },
+    "Turn on Custom Commands?" : {
 
     },
     "Type" : {

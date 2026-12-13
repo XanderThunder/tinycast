@@ -22,7 +22,7 @@ struct CommandsSettingsView: View {
                 enableTitle: "Enable custom commands",
                 enableSubtitle: """
                     Run as you in /bin/zsh, or the interpreter a #! line names. \
-                    Use full executable paths.
+                    Use full executable paths. Also adds the Run Shell Command fallback.
                     """,
                 isEnabled: $settings.customCommandsEnabled,
                 showsInLauncher: $settings.customCommandsShowInLauncher)
