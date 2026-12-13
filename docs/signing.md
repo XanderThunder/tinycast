@@ -11,24 +11,37 @@ Run these in a terminal. They generate a self-signed code-signing certificate an
 login keychain:
 
 ```sh
+# Keep the key files in a private temporary folder.
+TC=$(mktemp -d)
+
 # Generate a self-signed code-signing cert (10-year, codeSigning use).
 openssl req -x509 -newkey rsa:2048 -nodes -days 3650 \
-  -keyout /tmp/tc-key.pem -out /tmp/tc-cert.pem \
+  -keyout "$TC/key.pem" -out "$TC/cert.pem" \
   -subj "/CN=Tinycast Self-Signed" \
   -addext "basicConstraints=critical,CA:false" \
   -addext "keyUsage=critical,digitalSignature" \
   -addext "extendedKeyUsage=critical,codeSigning"
 
 # Bundle it as a .p12 (the non-empty password keeps `security import` happy).
-openssl pkcs12 -export -inkey /tmp/tc-key.pem -in /tmp/tc-cert.pem \
-  -name "Tinycast Self-Signed" -out /tmp/tc.p12 -passout pass:tinycast
+openssl pkcs12 -export -inkey "$TC/key.pem" -in "$TC/cert.pem" \
+  -name "Tinycast Self-Signed" -out "$TC/tc.p12" -passout pass:tinycast
 
-# Import into the login keychain so codesign can use it without prompting.
-security import /tmp/tc.p12 -k ~/Library/Keychains/login.keychain-db \
-  -P tinycast -A -T /usr/bin/codesign
+# Import into the login keychain, for codesign only.
+security import "$TC/tc.p12" -k ~/Library/Keychains/login.keychain-db \
+  -P tinycast -T /usr/bin/codesign
 
-rm -f /tmp/tc-key.pem /tmp/tc-cert.pem /tmp/tc.p12
+rm -rf "$TC"
 ```
+
+Then let codesign use the key without a prompt on every build. This asks for your login password:
+
+```sh
+security set-key-partition-list -S apple-tool:,apple: -s -l "Tinycast Self-Signed" \
+  ~/Library/Keychains/login.keychain-db
+```
+
+**Never import it with `-A`.** That lets every app on the Mac use the key, and an app signed with it as
+`com.xanderthunder.tinycast` inherits Tinycast's Accessibility, Camera and Automation grants.
 
 Verify it's there:
 
