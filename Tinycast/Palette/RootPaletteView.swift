@@ -355,7 +355,6 @@ struct RootPaletteView: View {
             // Repeat included: holding the key keeps stepping, as the bare-key form does.
             .onKeyPress(keys: [.downArrow], phases: [.down, .repeat]) { press in
                 if let reorder = movePinnedOrFavorite(1, modifiers: press.modifiers) { return reorder }
-                if vm.isControlListOpen { return .ignored }
                 if menuOpen {
                     moveMenu(1)
                     return .handled
@@ -376,7 +375,6 @@ struct RootPaletteView: View {
             }
             .onKeyPress(keys: [.upArrow], phases: [.down, .repeat]) { press in
                 if let reorder = movePinnedOrFavorite(-1, modifiers: press.modifiers) { return reorder }
-                if vm.isControlListOpen { return .ignored }
                 if isCollapsed { return .ignored }
                 if menuOpen {
                     moveMenu(-1)
@@ -386,14 +384,12 @@ struct RootPaletteView: View {
                 return moveVertically(-1)
             }
             .onKeyPress(keys: [.leftArrow], phases: [.down, .repeat]) { press in
-                if vm.isControlListOpen { return .ignored }
                 if menuOpen { return .handled }
                 if vm.isComposing { return .ignored }
                 if moveCompactSelection(-1, modifiers: press.modifiers) { return .handled }
                 return moveHorizontally(-1) ? .handled : .ignored
             }
             .onKeyPress(keys: [.rightArrow], phases: [.down, .repeat]) { press in
-                if vm.isControlListOpen { return .ignored }
                 if menuOpen { return .handled }
                 if vm.isComposing { return .ignored }
                 if moveCompactSelection(1, modifiers: press.modifiers) { return .handled }
@@ -408,7 +404,7 @@ struct RootPaletteView: View {
                     return .handled
                 }
                 if isCollapsed, !command, !option {
-                    guard !vm.isComposing, !vm.isControlListOpen else { return .ignored }
+                    guard !vm.isComposing else { return .ignored }
                     activateCompactSelection()
                     return .handled
                 }
@@ -434,8 +430,6 @@ struct RootPaletteView: View {
                 return command && screen.secondary(at: selection) ? .handled : .ignored
             }
             .onKeyPress(.escape) {
-                // An open control list owns Escape before the palette beneath it.
-                if vm.isControlListOpen { return .ignored }
                 if vm.isComposing, !menuOpen { return .ignored }
                 switch PaletteEscapeAction.resolve(
                     menuOpen: menuOpen, menuQuery: vm.menuQuery,
@@ -465,8 +459,7 @@ struct RootPaletteView: View {
                 return .handled
             }
             .onKeyPress(keys: [.tab], phases: .down) { press in
-                // ⇥ inside an open list belongs to the list, not to the form's field order.
-                if vm.isControlListOpen || menuOpen { return .handled }
+                if menuOpen { return .handled }
                 if vm.isComposing { return .ignored }
                 advanceTabFocus(backwards: press.modifiers.contains(.shift))
                 return .handled
@@ -475,8 +468,6 @@ struct RootPaletteView: View {
                 guard press.modifiers.contains(.command),
                     ASCIIKeyboardLayout.matches(press.key, character: "k")
                 else { return .ignored }
-                // A control's open list owns the screen, so a second panel may never open over it.
-                guard !vm.isControlListOpen else { return .handled }
                 // The Actions menu has no anchor in the compact bar, so swallow ⌘K there.
                 guard !isCollapsed else { return .handled }
                 let screen = screen
@@ -569,7 +560,6 @@ struct RootPaletteView: View {
 
     private func moveCompactSelection(_ step: Int, modifiers: EventModifiers = []) -> Bool {
         guard isCollapsed, vm.query.isEmpty, !vm.isComposing, !menuOpen,
-            !vm.isControlListOpen,
             modifiers.isDisjoint(with: [.command, .control, .option, .shift])
         else { return false }
         compactSelection.move(by: step, commands: compactCommands)
@@ -995,16 +985,6 @@ struct RootPaletteView: View {
         }
     }
 
-    /// An action can remove the last visible pin; never leave an invisible menu owning input.
-    private func refreshActionsMenu() {
-        guard openMenu == .actions else { return }
-        guard menuContent != nil else {
-            closeMenus()
-            return
-        }
-        syncMenuPanel(presenting: false)
-    }
-
     private var menuCorner: MenuPanelCorner? {
         switch openMenu {
         case .app: .bottomLeading
@@ -1130,7 +1110,7 @@ struct RootPaletteView: View {
             if isCollapsed {
                 return moveCompactSelection(boundary == .leading ? -1 : 1)
             }
-            guard !menuOpen, !vm.isControlListOpen, !isCollapsed,
+            guard !menuOpen, !isCollapsed,
                 let accessory = headerAccessory, !accessory.fieldNames.isEmpty
             else { return false }
             switch boundary {
