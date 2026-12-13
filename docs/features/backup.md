@@ -73,10 +73,11 @@ whose hardlink dedup would record a link to a blob outside the staged tree. `MTM
 dates. LZFSE rather than LZMA because the payload is small JSON and LZFSE is far faster to decode.
 
 **Extraction is filtered, not trusted.** `BackupArchive.open` passes an `ArchiveHeader.EntryFilter`
-that returns `.skip` for any entry whose path is absolute or contains `..`, and then refuses an extract
-holding a symbolic link: a link entry names no `..` at all, so the path filter passes it, and reading
-through one would leave the tree the caller chose. `BackupArchiveTests` builds both hostile archives header-by-header
-and asserts nothing escapes.
+that returns `.skip` for any entry whose path is absolute or contains `..`, and `.cancel` for anything
+but a regular file or a directory, which refuses the whole archive before a symbolic link is ever
+created. The finished extract is checked for links once more, because reading through one would leave
+the tree the caller chose. `BackupArchiveTests` builds both hostile archives header-by-header and
+asserts nothing escapes and no link is left behind.
 
 **Staging lives in `Caches`, not `temporaryDirectory`**, so a tree left behind is refetchable clutter
 the system may reclaim, never something the user would miss. Leaving the Settings pane discards a tree the user opened but never imported; `BackupStaging` sweeps

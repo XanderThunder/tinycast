@@ -74,7 +74,7 @@ enum BackupArchive {
         guard !containsSymbolicLink(directory) else { throw ArchiveError.cannotRead }
     }
 
-    /// A link entry passes the path filter, and reading through one would leave the extract.
+    /// Backs the entry filter up: reading through a link would leave the extract.
     private static func containsSymbolicLink(_ directory: URL) -> Bool {
         let keys: Set<URLResourceKey> = [.isSymbolicLinkKey]
         guard
@@ -88,14 +88,24 @@ enum BackupArchive {
         return false
     }
 
-    /// Skips any entry naming an absolute path or `..`, so a hostile archive cannot escape.
+    /// Refuses a link before it is created, and skips any entry naming an absolute path or `..`.
     private static func containedEntry(
         _ message: ArchiveHeader.EntryMessage, _ path: FilePath,
         _ data: ArchiveHeader.EntryFilterData?
     ) -> ArchiveHeader.EntryMessageStatus {
+        if case .header(let header)? = data, !isFileOrDirectory(header) { return .cancel }
         guard !path.isAbsolute, !path.components.contains(where: { $0.string == ".." }) else {
             return .skip
         }
         return .ok
+    }
+
+    /// The only two kinds `seal` writes from a staged tree, so any other was put there by hand.
+    private static func isFileOrDirectory(_ header: ArchiveHeader) -> Bool {
+        guard case .uint(_, let type)? = header.field(forKey: ArchiveHeader.FieldKey("TYP")) else {
+            return false
+        }
+        return type == UInt64(ArchiveHeader.EntryType.regularFile.rawValue)
+            || type == UInt64(ArchiveHeader.EntryType.directory.rawValue)
     }
 }

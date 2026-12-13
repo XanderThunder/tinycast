@@ -219,6 +219,10 @@ struct BackupArchiveTests {
                 "an archive carrying a symlink is refused",
                 error as? BackupArchive.ArchiveError == .cannotRead)
         }
+        let link = into.appendingPathComponent("notes")
+        check(
+            "the refused link is never created",
+            (try? FileManager.default.attributesOfItem(atPath: link.path)) == nil)
     }
 
     // MARK: - Declarations
